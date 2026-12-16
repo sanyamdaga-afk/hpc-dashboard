@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HPC Sales & Contribution Bridge Dashboard (Synthetic Demo)</title>
+<style>
+:root{--pri:#1f3a5f;--pri2:#2d5583;--acc:#e0a100;--ink:#1f2328;--mut:#667085;--line:#e6e8ec;--bg:#f5f6f8;--good:#1a7f4b;--bad:#c0392b;--soft:#eef2f7;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}
+header{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;background:var(--acc);color:#1f2328;padding:4px 9px;border-radius:20px}
+nav{display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:13px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button.on{color:var(--pri);border-bottom-color:var(--acc)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);align-items:flex-end}
+.filters label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.4px;text-transform:uppercase;gap:4px}
+select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid #cfd5dd;border-radius:7px;background:#fff;min-width:130px;color:var(--ink)}
+.btn{font:inherit;font-size:13px;padding:8px 12px;border:1px solid #cfd5dd;border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}
+.btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.scope{font-size:12px;color:var(--mut);padding:8px 20px 0}
+main{max-width:1300px;margin:auto;padding:10px 20px 30px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+.card h2{font-size:17px;margin:0 0 2px;color:var(--pri)}.sub{font-size:12px;color:var(--mut);margin-bottom:12px;line-height:1.45}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}.kpi .v{font-size:24px;font-weight:700;margin:5px 0 3px}.kpi .s{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:12px}
+.pg{color:var(--good);background:#e7f5ed}.pb{color:var(--bad);background:#fbeaea}
+.g{color:var(--good)}.b{color:var(--bad)}
+.insight{border-left:4px solid var(--acc)}
+.insight ul{margin:6px 0 0;padding-left:18px;line-height:1.65;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th{background:var(--pri);color:#fff;font-weight:600;padding:9px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0}
+th:first-child{z-index:1}
+td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;background:#fff}
+tr.grp td{background:var(--soft);font-weight:700}
+tr.tot td{background:#e3e9f1;font-weight:700;border-top:2px solid var(--pri)}
+tr.subr td:first-child{padding-left:34px;color:#475467}
+.tg{display:inline-flex;width:20px;height:20px;border:1px solid var(--pri);border-radius:4px;align-items:center;justify-content:center;font-size:13px;color:var(--pri);margin-right:8px;cursor:pointer;background:#fff;padding:0;font-weight:700}
+.row-act{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+svg{display:block;width:100%;height:auto}svg text{font-size:11px;fill:#667085}
+.hm td{text-align:center;font-weight:600;min-width:74px}
+.tip{position:fixed;pointer-events:none;background:#111827;color:#fff;font-size:12px;padding:7px 9px;border-radius:6px;opacity:0;z-index:20;line-height:1.5}
+.note{font-size:11.5px;color:var(--mut);line-height:1.6;margin-top:10px}
+footer{text-align:center;font-size:11px;color:var(--mut);padding:0 20px 24px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}main,.filters{padding-left:12px;padding-right:12px}.kpi .v{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Home & Personal Care · Sales & Contribution Bridge</h1>
+  <p>Fictional FMCG company “Northstar Consumer” · FY27 vs FY26 · YTD Apr–Oct</p>
+  <span class="tag">● SYNTHETIC DATA · DEMO ONLY</span>
+</header>
+<nav id="tabs"></nav>
+<div class="filters">
+  <label>Period<select id="fPer"></select></label>
+  <label>Business unit<select id="fBU"></select></label>
+  <label>Category group<select id="fGrp"></select></label>
+  <label>Region<select id="fReg"></select></label>
+  <button class="btn" id="reset">Reset filters</button>
+</div>
+<div class="scope" id="scope"></div>
+<main id="app"></main>
+<div class="tip" id="tip"></div>
+<footer>All data is randomly generated for demonstration. Company, business units and regions are fictional. ₹ in million (Mn), volume in metric tonnes (MT).</footer>
+
+<script>
+(()=>{'use strict';
+// ---------- synthetic data ----------
+const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct'];
+const BUS=['North & East','South & West','Exports'];
+const REGIONS={'North & East':['North','Central','East'],'South & West':['South-1','South-2','West'],'Exports':['Middle East','Africa']};
+// [group, category, sub-category, base MT/month/region, price ₹/kg FY26, vol growth, price growth, material % of NSV, mat inflation]
+const SUBS=[
+ ['Home Care','Fabric Wash','Detergent Powder',120,147,-.03,.02,0.46,.03],
+ ['Home Care','Fabric Wash','Liquid Detergent',22,322,.24,.03,0.41,.04],
+ ['Home Care','Dishwash','Dishwash Bars',60,175,.01,.02,0.43,.03],
+ ['Home Care','Dishwash','Dishwash Liquid',14,294,.18,.03,0.38,.03],
+ ['Home Care','Household Cleaners','Floor Cleaner',20,210,.06,.02,0.35,.02],
+ ['Home Care','Household Cleaners','Toilet Cleaner',15,224,.04,.02,0.34,.02],
+ ['Personal Care','Skin Cleansing','Soap Bars',70,364,-.02,.05,0.43,.08],
+ ['Personal Care','Skin Cleansing','Body Wash',6,630,.15,.03,0.33,.03],
+ ['Personal Care','Hair Care','Shampoo',12,840,.06,.04,0.29,.04],
+ ['Personal Care','Hair Care','Conditioner',3,980,.12,.03,0.27,.03],
+ ['Personal Care','Oral Care','Toothpaste',25,490,.03,.04,0.31,.04],
+ ['Personal Care','Oral Care','Toothbrush',2,1260,-.06,.02,0.36,.02],
+ ['Personal Care','Skin Care','Face Wash',4,1260,.20,.04,0.23,.03],
+ ['Personal Care','Skin Care','Moisturiser',4,1540,.09,.05,0.21,.03],
+ ['Foods & Refreshment','Beverages','Tea',35,630,.01,.06,0.49,.09],
+ ['Foods & Refreshment','Beverages','Coffee',5,1960,.08,.07,0.46,.12]
+];
+const BUF={'North & East':{v:1.3,p:1,g:-.02},'South & West':{v:1.1,p:1.03,g:.02},'Exports':{v:.3,p:1.2,g:.05}};
+const REGF={'North':1,'Central':.7,'East':.55,'South-1':1.1,'South-2':.85,'West':.6,'Middle East':1,'Africa':.8};
+const REGG={'North':.03,'Central':-.13,'East':.06,'South-1':.05,'South-2':-.09,'West':.08,'Middle East':.1,'Africa':-.04};
+const SEAS=[1.06,1.02,.97,.94,.96,1.03,1.08];
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const R=[];
+BUS.forEach(bu=>REGIONS[bu].forEach(reg=>SUBS.forEach(s=>MONTHS.forEach((m,mi)=>{
+  const bf=BUF[bu],j=()=>1+(rnd()-.5)*.08;
+  const v26=s[3]*1000*bf.v*REGF[reg]*SEAS[mi]*j();
+  const p26=s[4]*bf.p*j();
+  const vg=s[5]+bf.g+REGG[reg]+(mi<=1?.03:0)+(rnd()-.5)*.06;
+  const v27=v26*(1+vg);
+  const p27=p26*(1+s[6]*(0.7+mi*0.09)+(rnd()-.5)*.03);
+  const n26=v26*p26/1e6,n27=v27*p27/1e6;
+  const mat26=n26*s[7]*j(),mat27=v27*(mat26/v26)*(1+s[8]*(0.75+mi*0.07))*j();
+  const lab=k=>k*p26*0.055/1e6*j(),uti=k=>k*p26*0.02/1e6*j(),dis=k=>k*p26*(bu==='Exports'?0.10:0.07)/1e6*j();
+  R.push({bu,reg,grp:s[0],cat:s[1],sub:s[2],m:mi,
+    a:{v:v26,n:n26,mat:mat26,lab:lab(v26),uti:uti(v26),dis:dis(v26)},
+    b:{v:v27,n:n27,mat:mat27,lab:lab(v27)*1.01,uti:uti(v27)*1.06,dis:dis(v27)*1.03}});
+}))));
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const f1=x=>x.toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=x=>Math.round(x).toLocaleString('en-IN');
+const sg=(x,d=1)=>(Math.abs(x)<.5*10**-d?'':x>0?'▲ +':'▼ −')+Math.abs(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(x,d=1)=>(Math.abs(x*100)<.5*10**-d?'':x>0?'▲ +':'▼ −')+Math.abs(x*100).toFixed(d)+'%';
+const bp=x=>(x>0?'+':x<0?'−':'')+Math.abs(Math.round(x*1e4))+' bps';
+const c=x=>x>1e-9?'g':x<-1e-9?'b':'';
+const cr=x=>x>1e-9?'b':x<-1e-9?'g':''; // costs: increase is bad
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const tip=$('#tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;const w=tip.offsetWidth;let x=e.clientX+12;if(x+w>innerWidth-6)x=e.clientX-w-12;tip.style.left=x+'px';tip.style.top=(e.clientY+12)+'px'};
+const hideTip=()=>tip.style.opacity=0;
+
+function agg(rows){const o={};['a','b'].forEach(y=>{o[y]={};['v','n','mat','lab','uti','dis'].forEach(k=>o[y][k]=sum(rows,r=>r[y][k]))});
+  ['a','b'].forEach(y=>{const t=o[y];t.cm=t.n-t.mat-t.lab-t.uti-t.dis;t.cr=t.n?t.cm/t.n:0;t.mm=t.n?1-t.mat/t.n:0;t.kg=t.v?t.n*1e6/t.v:0});return o}
+// NSV bridge: Volume at group-level FY26 price; Price at row (SKU×month) level; Mix = remainder
+function nsvBridge(rows){const o=agg(rows),d=o.b.n-o.a.n;
+  const vol=o.a.v?(o.b.v-o.a.v)*(o.a.n/o.a.v):0;
+  const price=sum(rows,r=>(r.b.v&&r.a.v)?(r.b.n/r.b.v-r.a.n/r.a.v)*r.b.v:0);
+  return {o,base:o.a.n,end:o.b.n,d,vol,price,mix:d-vol-price}}
+function cmBridge(rows){const o=agg(rows),d=o.b.cm-o.a.cm,nb=nsvBridge(rows);
+  const vol=o.a.v?(o.b.v-o.a.v)*(o.a.cm/o.a.v):0;
+  const cost=k=>-sum(rows,r=>(r.b[k]/r.b.v-r.a[k]/r.a.v)*r.b.v);
+  const x={vol,price:nb.price,mat:cost('mat'),lab:cost('lab'),uti:cost('uti'),dis:cost('dis')};
+  x.mix=d-x.vol-x.price-x.mat-x.lab-x.uti-x.dis;return {o,base:o.a.cm,end:o.b.cm,d,...x}}
+const groupBy=(rows,k)=>{const m=new Map();rows.forEach(r=>{if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)});return m};
+
+// ---------- state & filters ----------
+let S={tab:'exec',per:'ytd',bu:'all',grp:'all',reg:'all',wf:'abs',open:new Set()};
+const TABS=[['exec','Executive summary'],['nsv','NSV bridge'],['cm','CM bridge'],['catreg','Category & region'],['kg','Per kg trend']];
+function fill(){
+  $('#fPer').innerHTML=`<option value="ytd">YTD Apr–Oct</option>`+MONTHS.map((m,i)=>`<option value="${i}">${m} (month)</option>`).join('');
+  $('#fBU').innerHTML=`<option value="all">All BUs</option>`+BUS.map(b=>`<option>${b}</option>`).join('');
+  $('#fGrp').innerHTML=`<option value="all">All groups</option>`+[...new Set(SUBS.map(x=>x[0]))].map(g=>`<option>${g}</option>`).join('');
+  fillReg();
+}
+function fillReg(){const regs=S.bu==='all'?BUS.flatMap(b=>REGIONS[b]):REGIONS[S.bu];if(!regs.includes(S.reg))S.reg='all';
+  $('#fReg').innerHTML=`<option value="all">All regions</option>`+regs.map(r=>`<option${r===S.reg?' selected':''}>${r}</option>`).join('')}
+const rowsF=(o={})=>{const s={...S,...o};return R.filter(r=>(s.per==='ytd'||r.m===+s.per)&&(s.bu==='all'||r.bu===s.bu)&&(s.grp==='all'||r.grp===s.grp)&&(s.reg==='all'||r.reg===s.reg)&&(o.month===undefined||r.m===o.month))};
+const perLbl=()=>S.per==='ytd'?'YTD Apr–Oct':MONTHS[+S.per]+' FY27';
+
+// ---------- charts ----------
+function waterfall(steps,fmt){ // steps: [{n,v,t:'tot'|'d'}]
+  const W=720,H=290,L=58,Rr=12,T=24,B=40;let run=0;const bars=steps.map(s=>{let y0,y1;if(s.t==='tot'){y0=0;y1=s.v;run=s.v}else{y0=run;y1=run+s.v;run=y1}return{...s,y0,y1}});
+  const lo=Math.min(...bars.map(b=>b.t==='tot'?Infinity:Math.min(b.y0,b.y1)),...bars.filter(b=>b.t==='tot').map(b=>b.v));
+  const hi=Math.max(...bars.map(b=>Math.max(b.y0,b.y1)));const base=Math.max(0,lo-(hi-lo)*.9),top=hi+(hi-lo)*.12;
+  const y=v=>T+(H-T-B)*(1-(v-base)/(top-base)),bw=(W-L-Rr)/bars.length;
+  let g='';for(let i=0;i<=4;i++){const v=base+(top-base)*i/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${f0(v)}</text>`}
+  bars.forEach((s,i)=>{const x=L+i*bw+bw*.16,w=bw*.68,ya=y(Math.max(s.y0,s.y1)),yb=s.t==='tot'?y(base):y(Math.min(s.y0,s.y1));
+    const col=s.t==='tot'?(i?'#1f3a5f':'#9fb3cc'):s.v>=0?'#1a7f4b':'#c0392b';
+    g+=`<rect class="wb" data-i="${i}" x="${x}" y="${ya}" width="${w}" height="${Math.max(2,yb-ya)}" rx="3" fill="${col}"/>`;
+    g+=`<text x="${x+w/2}" y="${ya-6}" text-anchor="middle" style="fill:#1f2328;font-weight:600">${s.t==='tot'?fmt(s.v,true):fmt(s.v)}</text>`;
+    if(i<bars.length-1){const yy=y(s.y1);g+=`<line x1="${x+w}" x2="${x+bw}" y1="${yy}" y2="${yy}" stroke="#98a2b3" stroke-dasharray="3 3"/>`}
+    g+=`<text x="${x+w/2}" y="${H-B+16}" text-anchor="middle">${esc(s.n)}</text>`});
+  g+=`<text x="${L}" y="${H-4}" style="font-size:10px">Axis starts at ${f0(base)} to highlight movements</text>`;
+  return {svg:`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`,bars}}
+function wireWf(bars,fmt){document.querySelectorAll('.wb').forEach(el=>{const s=bars[+el.dataset.i];el.onmousemove=e=>showTip(e,`<b>${esc(s.n)}</b><br>${s.t==='tot'?fmt(s.v,true):fmt(s.v)}`);el.onmouseleave=hideTip})}
+
+function barsGrowth(labels,a,b,opts={}){ // grouped bars LY vs CY + growth labels
+  const W=720,H=270,L=52,Rr=10,T=30,B=34,max=Math.max(...a,...b)*1.12;const y=v=>T+(H-T-B)*(1-v/max),gw=(W-L-Rr)/labels.length;
+  let g='';for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${f0(v)}</text>`}
+  labels.forEach((l,i)=>{const x=L+i*gw,bw=Math.min(26,gw*.3),cx=x+gw/2,gr=a[i]?b[i]/a[i]-1:0;
+    g+=`<g class="bg" data-i="${i}"><rect x="${x}" y="${T}" width="${gw}" height="${H-T-B}" fill="transparent"/>
+    <rect x="${cx-bw-1}" y="${y(a[i])}" width="${bw}" height="${y(0)-y(a[i])}" rx="3" fill="#c7d3e3"/>
+    <rect x="${cx+1}" y="${y(b[i])}" width="${bw}" height="${y(0)-y(b[i])}" rx="3" fill="#1f3a5f"/>
+    <text x="${cx}" y="${y(Math.max(a[i],b[i]))-14}" text-anchor="middle" style="fill:${gr>=0?'#1a7f4b':'#c0392b'};font-weight:700">${(gr>=0?'+':'−')+Math.abs(gr*100).toFixed(1)}%</text>
+    <text x="${cx}" y="${H-B+16}" text-anchor="middle">${esc(l.length>13?l.slice(0,12)+'…':l)}</text></g>`});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function wireBg(labels,a,b,unit){document.querySelectorAll('.bg').forEach(el=>{const i=+el.dataset.i;el.onmousemove=e=>showTip(e,`<b>${esc(labels[i])}</b><br>FY26: ${f1(a[i])} ${unit}<br>FY27: ${f1(b[i])} ${unit}<br>Growth: ${pc(b[i]/a[i]-1)}`);el.onmouseleave=hideTip})}
+
+// ---------- tabs ----------
+function kpiCard(l,v,s,cls){return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+
+function execTab(){
+  const rows=rowsF(),o=agg(rows),nb=nsvBridge(rows),gN=o.b.n/o.a.n-1,gV=o.b.v/o.a.v-1,gC=o.b.cm/o.a.cm-1;
+  const byBU=[...groupBy(rows,'bu')].map(([k,r])=>({k,...agg(r)})).sort((p,q)=>q.b.n-p.b.n);
+  const byCat=[...groupBy(rows,'cat')].map(([k,r])=>({k,...agg(r)})).sort((p,q)=>q.b.n-p.b.n);
+  const bySub=[...groupBy(rows,'sub')].map(([k,r])=>({k,...agg(r)})).filter(x=>x.b.n/o.b.n>0.02).map(x=>({...x,g:x.b.n/x.a.n-1})).sort((p,q)=>q.g-p.g);
+  const costs=[['Material',o.b.mat/o.b.n-o.a.mat/o.a.n],['Labour',o.b.lab/o.b.n-o.a.lab/o.a.n],['Utility',o.b.uti/o.b.n-o.a.uti/o.a.n],['Distribution',o.b.dis/o.b.n-o.a.dis/o.a.n]].sort((p,q)=>p[1]-q[1]);
+  const regs=[...groupBy(rows,'reg')].map(([k,r])=>({k,...agg(r)})).map(x=>({...x,d:x.b.n-x.a.n})).sort((p,q)=>q.d-p.d);
+  const mAll=MONTHS.map((_,i)=>agg(rowsF({per:'ytd',month:i})));
+  const lead=Math.abs(nb.price)>Math.abs(nb.vol+nb.mix)?'price-led':'volume/mix-led';
+  return `<div class="kpis">
+   ${kpiCard('Revenue (NSV)','₹'+f1(o.b.n)+' Mn',`<span class="pill ${gN>=0?'pg':'pb'}">${pc(gN)}</span> vs LY ₹${f1(o.a.n)} Mn`)}
+   ${kpiCard('Volume',f0(o.b.v/1000)+' MT',`<span class="pill ${gV>=0?'pg':'pb'}">${pc(gV)}</span> vs LY ${f0(o.a.v/1000)} MT`)}
+   ${kpiCard('Contribution margin','₹'+f1(o.b.cm)+' Mn',`<span class="pill ${gC>=0?'pg':'pb'}">${pc(gC)}</span> vs LY ₹${f1(o.a.cm)} Mn`)}
+   ${kpiCard('Contribution ratio',(o.b.cr*100).toFixed(1)+'%',`<span class="pill ${o.b.cr>=o.a.cr?'pg':'pb'}">${bp(o.b.cr-o.a.cr)}</span> vs LY ${(o.a.cr*100).toFixed(1)}%`)}
+   ${kpiCard('Material margin',(o.b.mm*100).toFixed(1)+'%',`<span class="pill ${o.b.mm>=o.a.mm?'pg':'pb'}">${bp(o.b.mm-o.a.mm)}</span> vs LY ${(o.a.mm*100).toFixed(1)}%`)}
+   ${kpiCard('Realisation','₹'+f1(o.b.kg)+'/kg',`<span class="pill ${o.b.kg>=o.a.kg?'pg':'pb'}">${pc(o.b.kg/o.a.kg-1)}</span> · CM ₹${f1(o.b.cm*1e6/o.b.v)}/kg`)}
+  </div>
+  <div class="card insight"><h2>Headline summary</h2><div class="sub">Auto-generated · ${perLbl()} vs same period last year</div><ul>
+   <li><b>Revenue ₹${f1(o.b.n)} Mn</b> (<span class="${c(gN)}">${pc(gN)}</span>) on volume of ${f0(o.b.v/1000)} MT (<span class="${c(gV)}">${pc(gV)}</span>), so growth is <b>${lead}</b> (realisation <span class="${c(o.b.kg-o.a.kg)}">${pc(o.b.kg/o.a.kg-1)}</span>).</li>
+   <li><b>CM ₹${f1(o.b.cm)} Mn</b> (<span class="${c(gC)}">${pc(gC)}</span>). Contribution ratio is <b>${(o.b.cr*100).toFixed(1)}%</b> (<span class="${c(o.b.cr-o.a.cr)}">${bp(o.b.cr-o.a.cr)}</span>). Biggest cost improvement as a share of NSV: <b>${costs[0][0]}</b> (${bp(costs[0][1])}); biggest pressure: <b>${costs[3][0]}</b> (${bp(costs[3][1])}).</li>
+   <li><b>Regions:</b> growth led by ${regs.slice(0,2).map(r=>`${esc(r.k)} (<span class="g">+₹${f1(r.d)} Mn</span>)`).join(' and ')}${regs[regs.length-1].d<0?`; drag from ${esc(regs[regs.length-1].k)} (<span class="b">−₹${f1(-regs[regs.length-1].d)} Mn</span>)`:''}.</li>
+   ${bySub.length?`<li><b>Sub-categories (above 2% share):</b> fastest growing is ${esc(bySub[0].k)} (<span class="${c(bySub[0].g)}">${pc(bySub[0].g)}</span>); weakest is ${esc(bySub[bySub.length-1].k)} (<span class="${c(bySub[bySub.length-1].g)}">${pc(bySub[bySub.length-1].g)}</span>).</li>`:''}
+  </ul></div>
+  <div class="card"><h2>Monthly revenue trend</h2><div class="sub">NSV ₹ Mn by month · FY26 vs FY27 · labels show growth % (follows BU, group and region filters)</div>
+   <div class="legend"><span><i style="background:#c7d3e3"></i>FY26</span><span><i style="background:#1f3a5f"></i>FY27</span></div>
+   <div id="trend">${barsGrowth(MONTHS,mAll.map(x=>x.a.n),mAll.map(x=>x.b.n))}</div></div>
+  <div class="grid2">
+   <div class="card"><h2>Business unit: volume, revenue & contribution</h2><div class="sub">${perLbl()}</div><div class="tw">${perfTable('Business unit',byBU,o)}</div></div>
+   <div class="card"><h2>Category: volume, revenue & contribution</h2><div class="sub">${perLbl()}</div><div class="tw">${perfTable('Category',byCat,o)}</div></div>
+  </div>`;
+}
+function perfTable(h,list,tot){const row=(k,x,cls='')=>`<tr class="${cls}"><td>${esc(k)}</td><td>${f0(x.b.v/1000)}</td><td class="${c(x.b.v-x.a.v)}">${pc(x.b.v/x.a.v-1)}</td><td>${f1(x.b.n)}</td><td class="${c(x.b.n-x.a.n)}">${pc(x.b.n/x.a.n-1)}</td><td>${f1(x.b.cm)}</td><td>${(x.b.cr*100).toFixed(1)}%</td><td class="${c(x.b.cr-x.a.cr)}">${bp(x.b.cr-x.a.cr)}</td></tr>`;
+  return `<table><thead><tr><th>${h}</th><th>Vol MT</th><th>Vol Gr</th><th>NSV ₹Mn</th><th>NSV Gr</th><th>CM ₹Mn</th><th>CR %</th><th>Δ CR</th></tr></thead><tbody>${list.map(x=>row(x.k,x)).join('')}${row('Total',tot,'tot')}</tbody></table>`}
+
+function nsvTab(){
+  const rows=rowsF(),nb=nsvBridge(rows),o=nb.o,abs=S.wf==='abs';
+  const fmt=abs?(v,t)=>t?f1(v):sg(v):(v,t)=>t?f1(v):pc(v/nb.base);
+  const wf=waterfall([{n:'NSV FY26',v:nb.base,t:'tot'},{n:'Volume',v:nb.vol},{n:'Price',v:nb.price},{n:'Mix',v:nb.mix},{n:'NSV FY27',v:nb.end,t:'tot'}],fmt);
+  // insights
+  const cats=[...groupBy(rows,'cat')].map(([k,r])=>({k,...nsvBridge(r)})).sort((p,q)=>q.d-p.d);
+  const subs=[...groupBy(rows,'sub')].map(([k,r])=>({k,...nsvBridge(r)})).sort((p,q)=>q.d-p.d);
+  const bus=[...groupBy(rows,'bu')].map(([k,r])=>({k,...nsvBridge(r)})).sort((p,q)=>q.d-p.d);
+  const priceLed=cats.filter(x=>Math.abs(x.price)>Math.abs(x.vol+x.mix)).map(x=>x.k),volLed=cats.filter(x=>Math.abs(x.price)<=Math.abs(x.vol+x.mix)).map(x=>x.k);
+  const top=cats[0],vm=x=>(x.vol+x.mix)/x.base,pr=x=>x.price/x.base;
+  const drag=subs.filter(x=>x.d<0);
+  return `<div class="card insight"><h2>Business insights · NSV</h2><div class="sub">${perLbl()} · FY27 vs FY26 · Vol + Mix and Price as % of NSV FY26</div><ul>
+   <li>NSV grew <b class="${c(nb.d)}">${pc(nb.d/nb.base)}</b> to ₹${f1(nb.end)} Mn (<span class="${c(nb.d)}">${sg(nb.d)} Mn</span>): Vol + Mix <span class="${c(vm(nb))}">${pc(vm(nb))}</span> and Price <span class="${c(pr(nb))}">${pc(pr(nb))}</span>; tonnage <span class="${c(o.b.v-o.a.v)}">${pc(o.b.v/o.a.v-1)}</span>.</li>
+   <li><b>Category:</b> ${esc(top.k)} is the biggest growth driver at <span class="${c(top.d)}">${pc(top.d/top.base)}</span> (Vol + Mix ${pc(vm(top))}, Price ${pc(pr(top))}), contributing ${(top.d/nb.base*100).toFixed(1)} pts of the ${(nb.d/nb.base*100).toFixed(1)}% growth.</li>
+   <li><b>Price-led:</b> ${priceLed.map(esc).join(', ')||'none'} · <b>Volume/mix-led:</b> ${volLed.map(esc).join(', ')||'none'}.</li>
+   <li><b>Key sub-categories (growth):</b> ${subs.slice(0,3).map(x=>`${esc(x.k)} <span class="g">${sg(x.d)} Mn</span>`).join('; ')}.</li>
+   ${drag.length?`<li><b>Key sub-categories (drag):</b> ${drag.slice(-3).reverse().map(x=>`${esc(x.k)} <span class="b">${sg(x.d)} Mn</span> (Vol + Mix ${pc(vm(x))}, Price ${pc(pr(x))})`).join('; ')}.</li>`:''}
+   <li><b>BU view:</b> ${bus.map(x=>`${esc(x.k)} <span class="${c(x.d)}">${pc(x.d/x.base)}</span>`).join(' · ')}. ${esc(bus[0].k)} delivers the largest share of growth.</li></ul></div>
+  <div class="kpis">
+   ${kpiCard('NSV FY26','₹'+f1(nb.base)+' Mn',perLbl())}
+   ${kpiCard('NSV FY27','₹'+f1(nb.end)+' Mn',perLbl())}
+   ${kpiCard('NSV growth',`<span class="${c(nb.d)}">${pc(nb.d/nb.base)}</span>`,sg(nb.d)+' ₹ Mn')}
+   ${kpiCard('Volume',`<span class="${c(nb.vol)}">${pc(nb.vol/nb.base)}</span>`,sg(nb.vol)+' ₹ Mn')}
+   ${kpiCard('Price',`<span class="${c(nb.price)}">${pc(nb.price/nb.base)}</span>`,sg(nb.price)+' ₹ Mn')}
+   ${kpiCard('Mix',`<span class="${c(nb.mix)}">${pc(nb.mix/nb.base)}</span>`,sg(nb.mix)+' ₹ Mn')}
+  </div>
+  <div class="card"><h2>NSV walk · FY26 to FY27</h2><div class="sub">₹ Mn · ${perLbl()} · hover bars for values</div>
+   <div class="row-act"><button class="btn ${abs?'on':''}" data-wf="abs">Absolute (₹ Mn)</button><button class="btn ${abs?'':'on'}" data-wf="pct">% terms</button></div>
+   ${wf.svg}<div class="legend"><span><i style="background:#1a7f4b"></i>▲ Favourable</span><span><i style="background:#c0392b"></i>▼ Unfavourable</span><span><i style="background:#1f3a5f"></i>Closing / total</span></div></div>
+  ${bridgeTable(rows,'nsv','abs')}${bridgeTable(rows,'nsv','pct')}`;
+}
+function bridgeTable(rows,kind,mode){
+  const B=kind==='nsv'?nsvBridge:cmBridge,tot=B(rows),key=kind+mode;
+  const cols=kind==='nsv'?[['vol','Volume'],['price','Price'],['mix','Mix']]:[['vol','Volume'],['price','Price'],['mat','Material'],['lab','Labour'],['uti','Utility'],['dis','Distribution'],['mix','Mix']];
+  const cell=(x,k)=>mode==='abs'?`<td class="${c(x[k])}">${sg(x[k])}</td>`:`<td class="${c(x[k])}">${pc(x[k]/x.base)}</td>`;
+  const line=(label,x,cls,tg)=>{let h=`<tr class="${cls}"><td>${tg||''}${esc(label)}</td>`;
+    if(mode==='abs'){h+=`<td>${f1(x.base)}</td>`+cols.map(([k])=>cell(x,k)).join('')+`<td>${f1(x.end)}</td><td class="${c(x.d)}">${pc(x.d/x.base)}</td>`;
+      if(kind==='cm')h+=`<td>${(x.o.b.cr*100).toFixed(1)}%</td><td class="${c(x.o.b.cr-x.o.a.cr)}">${bp(x.o.b.cr-x.o.a.cr)}</td>`}
+    else h+=cols.map(([k])=>cell(x,k)).join('')+`<td class="${c(x.d)}">${pc(x.d/x.base)}</td><td>${(x.d/tot.d*100).toFixed(1)}%</td>`;
+    return h+'</tr>'};
+  let body='';const grps=groupBy(rows,'grp');
+  [...grps].forEach(([g,gr])=>{[...groupBy(gr,'cat')].forEach(([cat,cr])=>{const op=S.open.has(key+cat);
+      body+=line(cat,B(cr),'',`<button class="tg" data-k="${esc(key+cat)}">${op?'−':'+'}</button>`);
+      if(op)[...groupBy(cr,'sub')].forEach(([s,sr])=>body+=line(s,B(sr),'subr'))});
+    body+=line(g,B(gr),'grp')});
+  body+=line('Total',tot,'tot');
+  const head=mode==='abs'?`<th>Category / Sub-category</th><th>${kind==='nsv'?'NSV':'CM'} FY26</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}<th>${kind==='nsv'?'NSV':'CM'} FY27</th><th>Growth</th>${kind==='cm'?'<th>CR % FY27</th><th>Δ CR</th>':''}`
+   :`<th>Category / Sub-category</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}<th>Growth</th><th>Share of growth</th>`;
+  const n=kind==='nsv'?'Net Sales Value (NSV)':'Contribution Margin (CM)',ti=mode==='abs'?`${n} bridge · Absolute`:`${n} growth · %`;
+  const sb=mode==='abs'?'₹ Mn · click + to open sub-categories · ▲ increase / ▼ decrease':`Effects as % of ${kind==='nsv'?'NSV':'CM'} FY26 · share of growth = contribution to total change`;
+  return `<div class="card"><h2>${ti}</h2><div class="sub">${sb}</div><div class="row-act"><button class="btn" data-all="${key}" data-x="1">Expand all</button><button class="btn" data-all="${key}" data-x="0">Collapse all</button></div>
+   <div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+   ${kind==='nsv'&&mode==='pct'?`<div class="note"><b>Method:</b> Volume = (Vol FY27 − Vol FY26) × NSV/kg FY26 at the level shown · Price = (NSV/kg FY27 − NSV/kg FY26) × Vol FY27, calculated at sub-category × BU × region × month and summed · Mix = NSV change − Volume − Price.</div>`:''}
+   ${kind==='cm'&&mode==='abs'?`<div class="note"><b>Method:</b> Volume = ΔVol × CM/kg FY26 · Price as in the NSV bridge · each cost effect = −(cost/kg FY27 − cost/kg FY26) × Vol FY27 at row level · Mix = CM change − all other effects. Cost increases show as ▼ unfavourable.</div>`:''}</div>`;
+}
+function cmTab(){
+  const rows=rowsF(),cb=cmBridge(rows),o=cb.o,abs=S.wf==='abs';
+  const fmt=abs?(v,t)=>t?f1(v):sg(v):(v,t)=>t?f1(v):pc(v/cb.base);
+  const wf=waterfall([{n:'CM FY26',v:cb.base,t:'tot'},{n:'Volume',v:cb.vol},{n:'Price',v:cb.price},{n:'Material',v:cb.mat},{n:'Labour',v:cb.lab},{n:'Utility',v:cb.uti},{n:'Distrib.',v:cb.dis},{n:'Mix',v:cb.mix},{n:'CM FY27',v:cb.end,t:'tot'}],fmt);
+  const cats=[...groupBy(rows,'cat')].map(([k,r])=>({k,...cmBridge(r)}));
+  const worst=cats.slice().sort((p,q)=>(p.o.b.cr-p.o.a.cr)-(q.o.b.cr-q.o.a.cr)),best=worst[worst.length-1];
+  return `<div class="card insight"><h2>Business insights · CM</h2><div class="sub">${perLbl()} · FY27 vs FY26</div><ul>
+   <li>CM grew <b class="${c(cb.d)}">${pc(cb.d/cb.base)}</b> to ₹${f1(cb.end)} Mn; contribution ratio <b>${(o.b.cr*100).toFixed(1)}%</b> (<span class="${c(o.b.cr-o.a.cr)}">${bp(o.b.cr-o.a.cr)}</span> vs ${(o.a.cr*100).toFixed(1)}% LY).</li>
+   <li>Price added <span class="${c(cb.price)}">${sg(cb.price)} Mn</span> but material cost inflation took <span class="${c(cb.mat)}">${sg(cb.mat)} Mn</span>, so ${cb.price+cb.mat>=0?'pricing more than covered':'pricing did not fully cover'} input costs (net <span class="${c(cb.price+cb.mat)}">${sg(cb.price+cb.mat)} Mn</span>).</li>
+   <li>Largest ratio decline: <b>${esc(worst[0].k)}</b> (<span class="${c(worst[0].o.b.cr-worst[0].o.a.cr)}">${bp(worst[0].o.b.cr-worst[0].o.a.cr)}</span>); best: <b>${esc(best.k)}</b> (<span class="${c(best.o.b.cr-best.o.a.cr)}">${bp(best.o.b.cr-best.o.a.cr)}</span>).</li></ul></div>
+  <div class="kpis">
+   ${kpiCard('CM FY26','₹'+f1(cb.base)+' Mn','CR '+(o.a.cr*100).toFixed(1)+'%')}
+   ${kpiCard('CM FY27','₹'+f1(cb.end)+' Mn','CR '+(o.b.cr*100).toFixed(1)+'%')}
+   ${kpiCard('CM growth',`<span class="${c(cb.d)}">${pc(cb.d/cb.base)}</span>`,sg(cb.d)+' ₹ Mn')}
+   ${kpiCard('Material margin',(o.b.mm*100).toFixed(1)+'%',`<span class="pill ${o.b.mm>=o.a.mm?'pg':'pb'}">${bp(o.b.mm-o.a.mm)}</span> vs LY`)}
+  </div>
+  <div class="card"><h2>CM walk · FY26 to FY27</h2><div class="sub">₹ Mn · ${perLbl()} · cost increases reduce CM</div>
+   <div class="row-act"><button class="btn ${abs?'on':''}" data-wf="abs">Absolute (₹ Mn)</button><button class="btn ${abs?'':'on'}" data-wf="pct">% terms</button></div>
+   ${wf.svg}<div class="legend"><span><i style="background:#1a7f4b"></i>▲ Favourable</span><span><i style="background:#c0392b"></i>▼ Unfavourable</span><span><i style="background:#1f3a5f"></i>Closing / total</span></div></div>
+  ${bridgeTable(rows,'cm','abs')}${bridgeTable(rows,'cm','pct')}`;
+}
+function catregTab(){
+  const rows=rowsF(),cats=[...new Set(SUBS.map(s=>s[1]))].filter(k=>rows.some(r=>r.cat===k));
+  const regs=[...groupBy(rows,'reg')].map(([k,r])=>({k,r,...agg(r)})).sort((p,q)=>q.b.n-p.b.n);
+  const col=g=>{const t=Math.max(-1,Math.min(1,g/.25));return t>=0?`rgba(26,127,75,${.12+t*.75})`:`rgba(192,57,43,${.12+(-t)*.75})`};
+  const txt=g=>Math.abs(g)>.17?'#fff':'#1f2328';
+  let hm=`<table class="hm"><thead><tr><th>Region</th>${cats.map(k=>`<th style="text-align:center">${esc(k)}</th>`).join('')}<th style="text-align:center">Total</th></tr></thead><tbody>`;
+  regs.forEach(x=>{hm+=`<tr><td style="text-align:left">${esc(x.k)}</td>`+cats.map(k=>{const a=agg(x.r.filter(r=>r.cat===k));if(!a.a.n)return '<td>–</td>';const g=a.b.n/a.a.n-1;return `<td style="background:${col(g)};color:${txt(g)}">${Math.round(g*100)===0?'0':(g>=0?'+':'−')+Math.abs(g*100).toFixed(0)}%</td>`}).join('')+(()=>{const g=x.b.n/x.a.n-1;return `<td style="background:${col(g)};color:${txt(g)};font-weight:800">${(g>=0?'+':'−')+Math.abs(g*100).toFixed(1)}%</td>`})()+'</tr>'});
+  hm+='</tbody></table>';
+  const catL=[...groupBy(rows,'cat')].map(([k,r])=>({k,...agg(r)})).sort((p,q)=>q.b.n-p.b.n);
+  return `<div class="card"><h2>Category: volume, revenue & contribution</h2><div class="sub">${perLbl()}</div>
+   <div class="legend"><span><i style="background:#c7d3e3"></i>FY26 NSV</span><span><i style="background:#1f3a5f"></i>FY27 NSV</span></div>
+   <div id="catc">${barsGrowth(catL.map(x=>x.k),catL.map(x=>x.a.n),catL.map(x=>x.b.n))}</div>
+   <div class="tw" style="margin-top:10px">${perfTable('Category',catL,agg(rows))}</div></div>
+  <div class="card"><h2>Category growth by region · heatmap</h2><div class="sub">NSV growth % · region × category · ${perLbl()}</div>
+   <div class="tw">${hm}</div>
+   <div class="legend" style="margin-top:10px"><span><i style="background:rgba(192,57,43,.87)"></i>−25% or worse</span><span><i style="background:rgba(192,57,43,.25)"></i>Slight decline</span><span><i style="background:rgba(26,127,75,.25)"></i>Slight growth</span><span><i style="background:rgba(26,127,75,.87)"></i>+25% or better</span></div></div>
+  <div class="card"><h2>Region: volume, revenue & contribution</h2><div class="sub">${perLbl()}</div><div class="tw">${perfTable('Region',regs,agg(rows))}</div></div>`;
+}
+function kgTab(){
+  const ms=MONTHS.map((_,i)=>agg(rowsF({per:'ytd',month:i}))),ytd=agg(rowsF({per:'ytd'}));
+  const lines=[['NSV / kg','n',1],['Material cost / kg','mat',0],['Labour cost / kg','lab',0],['Utility cost / kg','uti',0],['Distribution cost / kg','dis',0],['CM / kg','cm',1]];
+  const pk=(o,k)=>o.v?o[k]*1e6/o.v:0;
+  let t=`<table><thead><tr><th>₹ per kg</th>${MONTHS.map(m=>`<th>${m} FY27</th>`).join('')}<th>YTD FY27</th><th>YTD FY26</th><th>Change</th></tr></thead><tbody>`;
+  lines.forEach(([l,k,good])=>{const d=pk(ytd.b,k)-pk(ytd.a,k);t+=`<tr class="${good?'grp':''}"><td>${l}</td>${ms.map(x=>`<td>${f1(pk(x.b,k))}</td>`).join('')}<td><b>${f1(pk(ytd.b,k))}</b></td><td>${f1(pk(ytd.a,k))}</td><td class="${good?c(d):cr(d)}">${sg(d)}</td></tr>`});
+  t+=`<tr class="tot"><td>Volume (MT)</td>${ms.map(x=>`<td>${f0(x.b.v/1000)}</td>`).join('')}<td>${f0(ytd.b.v/1000)}</td><td>${f0(ytd.a.v/1000)}</td><td class="${c(ytd.b.v-ytd.a.v)}">${pc(ytd.b.v/ytd.a.v-1)}</td></tr></tbody></table>`;
+  return `<div class="card"><h2>Per kg trend · FY27 by month</h2><div class="sub">₹ per kg of net volume · follows BU, group and region filters (period filter not applied) · YTD is volume-weighted · cost increases shown in red</div><div class="tw">${t}</div></div>
+  <div class="card"><h2>Realisation · NSV per kg</h2><div class="sub">₹/kg by month · FY26 vs FY27</div>
+   <div class="legend"><span><i style="background:#c7d3e3"></i>FY26</span><span><i style="background:#1f3a5f"></i>FY27</span></div>
+   <div id="kgc">${barsGrowth(MONTHS,ms.map(x=>pk(x.a,'n')),ms.map(x=>pk(x.b,'n')))}</div></div>
+  <div class="note">Definitions: Revenue = NSV in ₹ Mn · Volume = net volume in MT · Contribution ratio = CM ÷ NSV · Material margin = 1 − material cost ÷ NSV · Per kg = value ÷ net volume (kg) · FY = April to March.</div>`;
+}
+
+// ---------- render ----------
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();scrollTo({top:0})});
+  $('#fPer').value=S.per;$('#fBU').value=S.bu;$('#fGrp').value=S.grp;$('#fReg').value=S.reg;
+  $('#scope').textContent=`Showing: ${S.bu==='all'?'All BUs':S.bu} · ${S.grp==='all'?'All category groups':S.grp} · ${S.reg==='all'?'All regions':S.reg} · ${perLbl()} vs same period FY26`;
+  const fn={exec:execTab,nsv:nsvTab,cm:cmTab,catreg:catregTab,kg:kgTab}[S.tab];
+  $('#app').innerHTML=fn();
+  // wiring
+  document.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{S.wf=b.dataset.wf;render()});
+  document.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);render()});
+  document.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const key=b.dataset.all;const cats=[...new Set(SUBS.map(s=>s[1]))];cats.forEach(cat=>b.dataset.x==='1'?S.open.add(key+cat):S.open.delete(key+cat));render()});
+  document.querySelectorAll('.wb').forEach(el=>{el.onmousemove=e=>showTip(e,el.nextElementSibling.textContent);el.onmouseleave=hideTip});
+  if(S.tab==='exec'){const m=MONTHS.map((_,i)=>agg(rowsF({per:'ytd',month:i})));wireBg(MONTHS,m.map(x=>x.a.n),m.map(x=>x.b.n),'₹ Mn')}
+  if(S.tab==='catreg'){const rows=rowsF(),L=[...groupBy(rows,'cat')].map(([k,r])=>({k,...agg(r)})).sort((p,q)=>q.b.n-p.b.n);wireBg(L.map(x=>x.k),L.map(x=>x.a.n),L.map(x=>x.b.n),'₹ Mn')}
+  if(S.tab==='kg'){const m=MONTHS.map((_,i)=>agg(rowsF({per:'ytd',month:i})));wireBg(MONTHS,m.map(x=>x.a.n*1e6/x.a.v),m.map(x=>x.b.n*1e6/x.b.v),'₹/kg')}
+}
+fill();
+$('#fPer').onchange=e=>{S.per=e.target.value;render()};
+$('#fBU').onchange=e=>{S.bu=e.target.value;fillReg();render()};
+$('#fGrp').onchange=e=>{S.grp=e.target.value;render()};
+$('#fReg').onchange=e=>{S.reg=e.target.value;render()};
+$('#reset').onclick=()=>{S={...S,per:'ytd',bu:'all',grp:'all',reg:'all'};fillReg();render()};
+render();
+})();
+</script>
+</body>
+</html>
